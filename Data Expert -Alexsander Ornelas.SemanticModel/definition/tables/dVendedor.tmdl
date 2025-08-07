@@ -1,0 +1,81 @@
+table dVendedor
+	lineageTag: 07865ffa-4c84-495a-b991-15063413eea3
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 066ecf26-e2bf-4f79-a4ef-dd9a926cdfda
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao
+		dataType: string
+		lineageTag: 73dcb8a1-92e7-4557-9819-03372f8b176a
+		summarizeBy: none
+		sourceColumn: descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column supervisor_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 669e29a0-74e8-40d5-b113-7b71e63f051b
+		summarizeBy: sum
+		sourceColumn: supervisor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column supervisor_descricao
+		dataType: string
+		lineageTag: c76b9b01-f507-460a-bd1e-d145bb89e17d
+		summarizeBy: none
+		sourceColumn: supervisor_descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column gerente_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a69d296f-8c58-42d1-a41b-1f5a67f3a508
+		summarizeBy: none
+		sourceColumn: gerente_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column gerente_descricao
+		dataType: string
+		lineageTag: 614dddd4-d31b-498a-88ee-92733284a83b
+		summarizeBy: none
+		sourceColumn: gerente_descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL
+		dataType: string
+		lineageTag: 5dab23b2-b270-48dc-be6d-2f068d8239f9
+		summarizeBy: none
+		sourceColumn: URL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dVendedor = m
+		mode: import
+		queryGroup: Dimensões
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+				    Vendedor_Sheet = Fonte{[Item="Vendedor",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Vendedor_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"descricao", type text}, {"supervisor_id", Int64.Type}}),
+				    #"Consultas Mescladas" = Table.NestedJoin(#"Tipo Alterado", {"supervisor_id"}, Supervisor, {"id"}, "Supervisor", JoinKind.LeftOuter),
+				    #"Supervisor Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas", "Supervisor", {"descricao", "gerente_id", "gerente_descricao"}, {"descricao.1", "gerente_id", "gerente_descricao"}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Supervisor Expandido",{{"descricao.1", "supervisor_descricao"}}),
+				    #"Consultas Mescladas1" = Table.NestedJoin(#"Colunas Renomeadas", {"id"}, #"Foto Vendedor", {"id_vendedor"}, "Foto Vendedor", JoinKind.LeftOuter),
+				    #"Foto Vendedor Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas1", "Foto Vendedor", {"URL"}, {"URL"})
+				in
+				    #"Foto Vendedor Expandido"
+
+	annotation PBI_ResultType = Table
+

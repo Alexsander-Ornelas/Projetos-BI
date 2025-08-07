@@ -1,0 +1,31 @@
+table dCalendario
+	lineageTag: f078fd76-8b77-4c88-833a-306839025934
+
+	column Date
+		formatString: dd/mm/yyyy
+		lineageTag: d77ae1c3-530e-47b3-a503-77254bcdb80e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: fb0d2082-6539-47bf-bb75-992b29193deb
+			defaultHierarchy: LocalDateTable_77adcc0b-6993-4982-8c49-1245b6bbba25.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				
+				VAR DataMinima = DATE(YEAR(TODAY())-8,1,1)
+				VAR DataMaxima = DATE(YEAR(TODAY()),12,31)
+				RETURN
+				CALENDAR(
+				    DataMinima,DataMaxima)
+
+	annotation PBI_Id = bcec1b6ea3e54ea89eef4556a79c5035
+

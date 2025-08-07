@@ -1,0 +1,60 @@
+table fEstoque
+	isHidden
+	lineageTag: 1761f994-ce78-478f-9a93-86de78793cc9
+
+	column 'Data Contagem'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 12dc16ec-07f4-4080-b722-47db2ba8e94f
+		summarizeBy: none
+		sourceColumn: Data Contagem
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'ID Produto'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0016843f-0d19-4b57-ab05-4ca737e458a6
+		summarizeBy: none
+		sourceColumn: ID Produto
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Qtd Estoque'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9d564489-a9e9-4908-bbec-159d0fff967b
+		summarizeBy: sum
+		sourceColumn: Qtd Estoque
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fEstoque-686d0e07-b2a8-45c5-ab02-04c0aeb4f0d6 = m
+		mode: import
+		queryGroup: Fatos
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoExtracoes & "\Estoque.xlsx"), null, true),
+				    Estoque_Sheet = Fonte{[Item="Estoque",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Estoque_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Extração Relatório Estoque", type any}, {"Column2", type any}, {"Column3", type any}, {"Column4", type text}, {"Column5", type text}, {"Column6", type text}, {"Column7", type any}, {"Column8", type any}, {"Column9", type any}, {"Column10", type any}, {"Column11", type any}, {"Column12", type any}, {"Column13", type any}, {"Column14", type any}, {"Column15", type any}, {"Column16", type any}, {"Column17", type any}, {"Column18", type any}, {"Column19", type any}}),
+				    #"Linhas Filtradas" = Table.SelectRows(#"Tipo Alterado", each [Column2] <> null and [Column2] <> ""),
+				    #"Cabeçalhos Promovidos1" = Table.PromoteHeaders(#"Linhas Filtradas", [PromoteAllScalars=true]),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos1",{{"Data Contagem", type date}, {"ID Produto", Int64.Type}, {"ID Subcategoria", Int64.Type}, {"Subcategoria", type text}, {"Produto", type text}, {"Marca", type text}, {"Qtd Estoque", Int64.Type}, {"Column8", type any}, {"Column9", type any}, {"Column10", type any}, {"Column11", type any}, {"Column12", type any}, {"Column13", type any}, {"Column14", type any}, {"Column15", type any}, {"Column16", type any}, {"Column17", type any}, {"Column18", type any}, {"Column19", type any}}),
+				    #"Outras Colunas Removidas" = Table.SelectColumns(#"Tipo Alterado1",{"Data Contagem", "ID Produto", "Qtd Estoque"})
+				in
+				    #"Outras Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+

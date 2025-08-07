@@ -1,0 +1,138 @@
+table MedidasGerais
+	lineageTag: fb6c1400-cfde-45b2-8f80-168751521fa7
+
+	measure 'Total Chamados' = COUNTROWS(fChamados)
+		formatString: #,0
+		displayFolder: Medidas
+		lineageTag: 59b73496-6282-44a9-a8c5-9773e82aacd0
+
+	measure 'Total Chamados Fechados' =
+			
+			CALCULATE(
+			    [Total Chamados],
+			    NOT ISBLANK(fChamados[Data Fechamento]),
+			    USERELATIONSHIP(dCalendario[Date],fChamados[Data Fechamento])
+			    //fChamados[Data Fechamento] <>BLANK(),
+			    //USERELATIONSHIP(dCalendario[Date],fChamados[Data Fechamento])
+			)
+		formatString: #,0
+		displayFolder: Medidas
+		lineageTag: dd8380b8-641b-42b6-863d-4a7180987f7a
+
+	measure 'Total em Aberto' =
+			
+			CALCULATE(
+			    [Total Chamados] - [Total Chamados Fechados],
+			    FILTER(
+			        ALL(dCalendario),
+			        dCalendario[Date] <= MAX(dCalendario[Date])
+			    )
+			)
+		formatString: #,0
+		displayFolder: Medidas
+		lineageTag: 47769ee7-3c42-4149-908f-1d1526bc8dd2
+
+	measure 'SLA Atendidos' =
+			
+			CALCULATE(
+			    [Total Chamados],
+			    fChamados[SLA Atendido] =1
+			)
+		formatString: #,0
+		displayFolder: Medidas
+		lineageTag: 0999505a-5ddb-41cd-ad03-2a07a80aa0ab
+
+	measure 'SLA Extrapolado' =
+			
+			CALCULATE(
+			    [Total Chamados],
+			    fChamados[SLA Atendido] =0
+			)
+		formatString: #,0
+		displayFolder: Medidas
+		lineageTag: 48cf61c7-d958-419c-bf90-17bb9973f541
+
+	measure '% SLA' = DIVIDE( [SLA Atendidos], [Total Chamados])
+		formatString: 0%;-0%;0%
+		displayFolder: Medidas
+		lineageTag: c80483ef-ed03-4c3e-9db7-0955825f61e6
+
+	measure '% Abertos' =
+			
+			DIVIDE( [Total em Aberto], [Total Chamados Fechados],0)
+		formatString: 0%;-0%;0%
+		displayFolder: Medidas
+		lineageTag: d79a3d70-cfab-4b0b-b1d2-d764cb7ca91f
+
+	measure '% YoY  SLA Atendido' =
+			
+			VAR vAnoAnterior = CALCULATE([SLA Atendidos],SAMEPERIODLASTYEAR(dCalendario[Date]))
+			RETURN
+			DIVIDE([SLA Atendidos] - vAnoAnterior , vAnoAnterior)
+		displayFolder: YoY
+		lineageTag: faf205a6-98fa-44c3-b5ae-a7facb169513
+
+		formatStringDefinition = "⇧0.00%;⇩-0.00%;0.00%"
+
+	measure '% YoY  SLA Extrapolado' =
+			
+			VAR vAnoAnterior = CALCULATE([SLA Extrapolado],SAMEPERIODLASTYEAR(dCalendario[Date]))
+			RETURN
+			DIVIDE([SLA Extrapolado] - vAnoAnterior , vAnoAnterior)
+		displayFolder: YoY
+		lineageTag: bbeb076d-41bd-4214-9bd6-8d0df0641335
+
+		formatStringDefinition = "⇧0.00%;⇩-0.00%;0.00%"
+
+	measure '% YoY  Total Chamados' =
+			
+			VAR vAnoAnterior = CALCULATE([Total Chamados],SAMEPERIODLASTYEAR(dCalendario[Date]))
+			RETURN
+			DIVIDE([Total Chamados] - vAnoAnterior , vAnoAnterior)
+		displayFolder: YoY
+		lineageTag: 92c0c75b-557c-4031-a84f-2343f883d825
+
+		formatStringDefinition = "⇧0.00%;⇩-0.00%;0.00%"
+
+	measure '% YoY  Total em Aberto' =
+			
+			VAR vAnoAnterior = CALCULATE([Total em Aberto],SAMEPERIODLASTYEAR(dCalendario[Date]))
+			RETURN
+			DIVIDE([Total em Aberto] - vAnoAnterior , vAnoAnterior)
+		displayFolder: YoY
+		lineageTag: 9dc9767f-7ccf-4a40-a32e-10a0d1aa33aa
+
+		formatStringDefinition = "⇧0.00%;⇩-0.00%;0.00%"
+
+	measure '% YoY  Total Fechados' =
+			
+			VAR vAnoAnterior = CALCULATE([Total Chamados Fechados],SAMEPERIODLASTYEAR(dCalendario[Date]))
+			RETURN
+			DIVIDE([Total Chamados Fechados] - vAnoAnterior , vAnoAnterior)
+		displayFolder: YoY
+		lineageTag: 851d9aad-9347-45bc-8561-b9d2dbef28ec
+
+		formatStringDefinition = "⇧0.00%;⇩-0.00%;0.00%"
+
+	column 'Coluna 1'
+		dataType: string
+		isHidden
+		lineageTag: 0567ac4a-7af2-4b21-a760-6d5044bfad97
+		summarizeBy: none
+		sourceColumn: Coluna 1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MedidasGerais = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

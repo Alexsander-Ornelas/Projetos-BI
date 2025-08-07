@@ -1,0 +1,147 @@
+table fVendas
+	lineageTag: e49e4388-568a-4a6c-86fa-cc4173f6319c
+
+	column 'Data Venda'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3e2424a0-2d46-4fcd-960b-a5dcb5702fbf
+		summarizeBy: none
+		sourceColumn: Data Venda
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Data Envio'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 80f9a809-2e8a-4f09-ba78-7e62421f6ef9
+		summarizeBy: none
+		sourceColumn: Data Envio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'ID Produto'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 24031a8c-e850-4849-9ea5-ffe01bfd6ebb
+		summarizeBy: none
+		sourceColumn: ID Produto
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Cliente'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d60a3864-4554-45a8-b5dd-bb412f0f8a01
+		summarizeBy: none
+		sourceColumn: ID Cliente
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'No. Venda'
+		dataType: string
+		lineageTag: 4b036ceb-33ac-4a5e-b800-ac5852315194
+		summarizeBy: none
+		sourceColumn: No. Venda
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Custo Unitário'
+		dataType: double
+		isHidden
+		lineageTag: c1e15e1e-39c7-4615-9233-fabf2b049536
+		summarizeBy: sum
+		sourceColumn: Custo Unitário
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Preço Unitário'
+		dataType: double
+		isHidden
+		lineageTag: c76b97df-e0fd-4006-aff1-94fae0ade5be
+		summarizeBy: sum
+		sourceColumn: Preço Unitário
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Quantidade
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f60c258-8366-4cd6-ab53-a7df42bf5dca
+		summarizeBy: sum
+		sourceColumn: Quantidade
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Desconto'
+		dataType: double
+		isHidden
+		lineageTag: f5e327cb-641e-4f96-89ae-d59958429434
+		summarizeBy: sum
+		sourceColumn: Valor Desconto
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Valor Venda'
+		dataType: double
+		isHidden
+		lineageTag: 7f642c9c-86d3-4c24-a4c6-cec504c4ddfd
+		summarizeBy: sum
+		sourceColumn: Valor Venda
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Classificação Venda' = IF(fVendas[Valor Venda] > 10000, "Venda Alta", "Venda Baixa")
+		lineageTag: fb882817-ef55-4d4b-8cae-b79278f7e82a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fVendas-44d458f7-a816-40f8-9e07-55d20062bf65 = m
+		mode: import
+		queryGroup: Fatos
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoExtracoes & "\Vendas.xlsx"), null, true),
+				    Vendas_Sheet = Fonte{[Item="Vendas",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Vendas_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Extração Relatório Vendas", type any}, {"Column2", type any}, {"Column3", type any}, {"Column4", type any}, {"Column5", type text}, {"Column6", type text}, {"Column7", type text}, {"Column8", type any}, {"Column9", type text}, {"Column10", type text}, {"Column11", type text}, {"Column12", type text}, {"Column13", type text}, {"Column14", type text}, {"Column15", type any}, {"Column16", type any}, {"Column17", type any}, {"Column18", type any}, {"Column19", type any}}),
+				    #"Linhas Filtradas" = Table.SelectRows(#"Tipo Alterado", each [Column14] <> null and [Column14] <> ""),
+				    #"Cabeçalhos Promovidos1" = Table.PromoteHeaders(#"Linhas Filtradas", [PromoteAllScalars=true]),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos1",{{"Data Venda", type date}, {"Data Envio", type date}, {"ID Produto", Int64.Type}, {"ID Subcategoria", Int64.Type}, {"Subcategoria", type text}, {"Produto", type text}, {"Marca", type text}, {"ID Cliente", Int64.Type}, {"Cliente", type text}, {"Continente", type text}, {"País", type text}, {"Estado", type text}, {"Cidade", type text}, {"No. Venda", type text}, {"Custo Unitário", type number}, {"Preço Unitário", type number}, {"Quantidade", Int64.Type}, {"Valor Desconto", type number}, {"Valor Venda", type number}}),
+				    #"Outras Colunas Removidas" = Table.SelectColumns(#"Tipo Alterado1",{"Data Venda", "Data Envio", "ID Produto", "ID Cliente", "No. Venda", "Custo Unitário", "Preço Unitário", "Quantidade", "Valor Desconto", "Valor Venda"})
+				in
+				    #"Outras Colunas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

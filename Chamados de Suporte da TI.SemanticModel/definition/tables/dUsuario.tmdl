@@ -1,0 +1,78 @@
+table dUsuario
+	lineageTag: 4b67c7a1-b9d9-4c9e-82f6-bb4bfe1dda06
+
+	column 'ID Usuario'
+		dataType: int64
+		formatString: 0
+		lineageTag: 67191af9-d4a3-46a4-97a0-b26b6410c4e5
+		summarizeBy: none
+		sourceColumn: ID Usuario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Login
+		dataType: string
+		lineageTag: a4676e44-12f8-4a63-bbd8-e35a0bac5c20
+		summarizeBy: none
+		sourceColumn: Login
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Inclusão'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3385e7d8-3ea9-44ab-8283-6169aa7a19ea
+		summarizeBy: none
+		sourceColumn: Data Inclusão
+
+		variation Variation
+			isDefault
+			relationship: acd83094-6cc5-4150-834f-d7a2fb9c371f
+			defaultHierarchy: LocalDateTable_d8f60a2a-d7a1-44bd-8147-d81352b77d6a.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Nível
+		dataType: int64
+		formatString: 0
+		lineageTag: da7e2251-6ce6-40c1-940e-7375f9c8feab
+		summarizeBy: sum
+		sourceColumn: Nível
+
+		annotation SummarizationSetBy = Automatic
+
+	column Area
+		dataType: int64
+		formatString: 0
+		lineageTag: d7fb4eb6-6e62-4475-b2ac-96bf18151bd3
+		summarizeBy: sum
+		sourceColumn: Area
+
+		annotation SummarizationSetBy = Automatic
+
+	column Admin
+		dataType: int64
+		formatString: 0
+		lineageTag: 6db67fb4-f602-46ab-a9d1-f91a86f1876f
+		summarizeBy: sum
+		sourceColumn: Admin
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dUsuario = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Chamados\Chamados de Suporte (SAC) com Calculo de SLA\Desafio\BaseDados\BaseCadastros.xlsx"), null, true),
+				    dUsuario_Sheet = Fonte{[Item="dUsuario",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(dUsuario_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID Usuario", Int64.Type}, {"Login", type text}, {"Data Inclusão", type date}, {"Nível", Int64.Type}, {"Area", Int64.Type}, {"Admin", Int64.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

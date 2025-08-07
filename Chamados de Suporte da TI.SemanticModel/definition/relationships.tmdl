@@ -1,0 +1,39 @@
+relationship acd83094-6cc5-4150-834f-d7a2fb9c371f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dUsuario.'Data Inclusão'
+	toColumn: LocalDateTable_d8f60a2a-d7a1-44bd-8147-d81352b77d6a.Date
+
+relationship 5c71c336-d3de-4a6a-994a-e74ac27dd10b
+	fromColumn: fChamados.'ID Motivo'
+	toColumn: dMotivo.'ID Motivo'
+
+relationship 92c0ba45-0b16-440c-91ac-4d98b8a088f4
+	fromColumn: fChamados.'ID Status'
+	toColumn: dStatus.'ID Status'
+
+relationship cc2adb15-a9f6-4e0e-aa16-2d490d713f09
+	fromColumn: fChamados.user_operador
+	toColumn: dUsuario.'ID Usuario'
+
+relationship 17b308b3-3609-4119-a8fc-0a70a7072a0e
+	fromColumn: fDataMovimentacao.'ID Status'
+	toColumn: dStatus.'ID Status'
+
+relationship fb0d2082-6539-47bf-bb75-992b29193deb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dCalendario.Date
+	toColumn: LocalDateTable_77adcc0b-6993-4982-8c49-1245b6bbba25.Date
+
+relationship 98c159ba-9092-4b09-a431-d88d20e232b3
+	fromColumn: fChamados.'Data Abertura'
+	toColumn: dCalendario.Date
+
+relationship 3d2c1053-baf3-4e52-8097-766481c40d0a
+	fromColumn: fDataMovimentacao.'Data Movimento'
+	toColumn: dCalendario.Date
+
+relationship b18271f0-1fd6-4dcc-8d37-0a1b63faab95
+	isActive: false
+	fromColumn: fChamados.'Data Fechamento'
+	toColumn: dCalendario.Date
+

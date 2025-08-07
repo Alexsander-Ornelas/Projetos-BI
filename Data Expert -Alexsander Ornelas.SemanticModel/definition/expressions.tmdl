@@ -1,0 +1,225 @@
+expression CategoriaProduto =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+		    CategoriaProduto_Sheet = Fonte{[Item="CategoriaProduto",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(CategoriaProduto_Sheet, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"descricao", type text}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: 05e95423-1aa3-4bdb-a04c-c193c4d039dc
+	queryGroup: Dimensões
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression ClientesVendedores =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+		    ClientesVendedores_Sheet = Fonte{[Item="ClientesVendedores",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(ClientesVendedores_Sheet, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"cliente_id", Int64.Type}, {"vendedor_id", Int64.Type}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: 77db006d-32fd-4d1c-ba67-d268dbc2182e
+	queryGroup: Dimensões
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+
+expression Geografia =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+		    Geografia_Sheet = Fonte{[Item="Geografia",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Geografia_Sheet, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"cidade", type text}, {"uf", type text}, {"estado", type text}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: 06a986c9-719e-424f-b29d-715141b9fcfe
+	queryGroup: Dimensões
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+
+expression ItensVendas =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+		    ItensVendas_Sheet = Fonte{[Item="ItensVendas",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(ItensVendas_Sheet, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"vendas_id", Int64.Type}, {"produto_id", Int64.Type}, {"item_quantidade", Int64.Type}, {"valor_unitario", Int64.Type}, {"valor_bruto", Int64.Type}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: 1b773f06-0958-4bdd-b98e-ebbfe0120c3c
+	queryGroup: Fatos
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+
+expression RegioesBrasil =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+		    RegioesBrasil_Sheet = Fonte{[Item="RegioesBrasil",Kind="Sheet"]}[Data],
+		    #"Tipo Alterado" = Table.TransformColumnTypes(RegioesBrasil_Sheet,{{"Column1", type text}, {"Column2", type text}}),
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Tipo Alterado", [PromoteAllScalars=true]),
+		    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"UF", type text}, {"Regiao", type text}})
+		in
+		    #"Tipo Alterado1"
+	lineageTag: 137db935-41c8-4dea-8716-496843f3eef8
+	queryGroup: Dimensões
+
+	annotation PBI_ResultType = Table
+
+expression Supervisor =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+		    Supervisor_Sheet = Fonte{[Item="Supervisor",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Supervisor_Sheet, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"descricao", type text}, {"gerente_id", Int64.Type}, {"gerente_descricao", type text}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: dc7c6a34-db3e-412e-be48-5fbd083c65fd
+	queryGroup: Dimensões
+
+	annotation PBI_ResultType = Table
+
+expression Vendas =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+		    Vendas_Sheet = Fonte{[Item="Vendas",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Vendas_Sheet, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"data", type date}, {"nfe", type text}, {"cliente_id", Int64.Type}, {"nf_desconto", type number}, {"valor_bruto", Int64.Type}, {"valor_venda", type number}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: 036af3c0-16e8-419e-a433-f22e8844ac32
+	queryGroup: Fatos
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+
+expression Meta_2022 =
+		let
+		    Fonte = Csv.Document(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\Meta_2022.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Mês", type date}, {"gerente_id", Int64.Type}, {"categoria_id", Int64.Type}, {"$ Meta", Int64.Type}}),
+		    #"Ano Inserido" = Table.AddColumn(#"Tipo Alterado", "Ano", each Date.Year([Mês]), Int64.Type),
+		    #"Mês Inserido" = Table.AddColumn(#"Ano Inserido", "Mês.1", each Date.Month([Mês]), Int64.Type),
+		    #"Função Personalizada Invocada" = Table.AddColumn(#"Mês Inserido", "DiasUteisMes", each DiasUteisMes([Ano], [Mês.1])),
+		    #"DiasUteisMes Expandido" = Table.ExpandTableColumn(#"Função Personalizada Invocada", "DiasUteisMes", {"Data", "DiasUteis"}, {"Data", "DiasUteis"}),
+		    #"Divisão Inserida" = Table.AddColumn(#"DiasUteisMes Expandido", "Valor", each [DiasUteis] / [#"$ Meta"], type number),
+		    #"Colunas Removidas" = Table.RemoveColumns(#"Divisão Inserida",{"Valor"}),
+		    #"Divisão Inserida1" = Table.AddColumn(#"Colunas Removidas", "Valor", each [#"$ Meta"] / [DiasUteis], type number),
+		    #"Outras Colunas Removidas" = Table.SelectColumns(#"Divisão Inserida1",{"Data", "gerente_id", "categoria_id", "Valor"})
+		in
+		    #"Outras Colunas Removidas"
+	lineageTag: 06f37885-6da2-4baf-a4b1-fded4bad5b0e
+	queryGroup: Fatos
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression DiasUteisMes =
+		(ano, mes) =>
+		let
+		    //ano=2022,
+		    //mes= 1,
+		    Fonte = dCalendario,
+		    #"Linhas Filtradas" = Table.SelectRows(Fonte, each ([NomeDia] <> "domingo" and [NomeDia] <> "sábado")),
+		    #"Outras Colunas Removidas" = Table.SelectColumns(#"Linhas Filtradas",{"NomeDia", "Data", "Ano", "MesNum"}),
+		    #"Colunas Removidas" = Table.RemoveColumns(#"Outras Colunas Removidas",{"NomeDia"}),
+		    TabelaFiltrada = Table.SelectRows(#"Colunas Removidas", each ([Ano] = ano) and ([MesNum] = mes)),
+		    #"Personalização Adicionada" = Table.AddColumn(TabelaFiltrada, "DiasUteis", each Table.RowCount(TabelaFiltrada)),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Personalização Adicionada",{{"DiasUteis", Int64.Type}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: 65ea88f1-f2c2-43b5-8501-9e8603229292
+	queryGroup: Dimensões
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Function
+
+expression Meta_2023 =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\Meta_2023.xlsx"), null, true),
+		    #"Outras Colunas Removidas" = Table.SelectColumns(Fonte,{"Name", "Data"}),
+		    #"Data Expandido" = Table.ExpandTableColumn(#"Outras Colunas Removidas", "Data", {"Column1", "Column2", "Column3", "Column4", "Column5", "Column6", "Column7"}, {"Column1", "Column2", "Column3", "Column4", "Column5", "Column6", "Column7"}),
+		    #"Linhas Filtradas" = Table.SelectRows(#"Data Expandido", each [Column2] <> null and [Column2] <> ""),
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Linhas Filtradas", [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"1 - Victor Castro", type text}, {"Categoria Produto", type text}, {"Previsão Vendas", type any}, {"1", type number}, {"2", type number}, {"3", type number}, {"4", type number}, {"Total", type any}}),
+		    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Total"}),
+		    #"Linhas Filtradas1" = Table.SelectRows(#"Colunas Removidas", each ([Previsão Vendas] <> "Previsão Vendas")),
+		    #"Colunas Não Dinâmicas" = Table.UnpivotOtherColumns(#"Linhas Filtradas1", {"1 - Victor Castro", "Categoria Produto", "Previsão Vendas"}, "Trimestre", "Fator"),
+		    #"Colunas Renomeadas" = Table.RenameColumns(#"Colunas Não Dinâmicas",{{"1 - Victor Castro", "gerente_id"}, {"Categoria Produto", "categoria_id"}}),
+		    #"Multiplicação Inserida" = Table.AddColumn(#"Colunas Renomeadas", "ValorTrimestre", each [Previsão Vendas] * [Fator], type number),
+		    #"Colunas Removidas1" = Table.RemoveColumns(#"Multiplicação Inserida",{"Previsão Vendas", "Fator"}),
+		    #"Texto Extraído Antes do Delimitador" = Table.TransformColumns(#"Colunas Removidas1", {{"gerente_id", each Text.BeforeDelimiter(_, " "), type text}, {"categoria_id", each Text.BeforeDelimiter(_, " "), type text}}),
+		    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Texto Extraído Antes do Delimitador",{{"gerente_id", Int64.Type}, {"categoria_id", Int64.Type}, {"Trimestre", Int64.Type}}),
+		    #"Função Personalizada Invocada" = Table.AddColumn(#"Tipo Alterado1", "DiasUteisTrimestre", each DiasUteisTrimestre(2023, [Trimestre])),
+		    #"DiasUteisTrimestre Expandido" = Table.ExpandTableColumn(#"Função Personalizada Invocada", "DiasUteisTrimestre", {"Data", "DiasUteis"}, {"Data", "DiasUteis"}),
+		    #"Divisão Inserida" = Table.AddColumn(#"DiasUteisTrimestre Expandido", "Valor", each [ValorTrimestre] / [DiasUteis], type number),
+		    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Divisão Inserida",{{"Data", type date}}),
+		    #"Outras Colunas Removidas1" = Table.SelectColumns(#"Tipo Alterado2",{"Data", "gerente_id", "categoria_id", "Valor"})
+		in
+		    #"Outras Colunas Removidas1"
+	lineageTag: 321035f9-fba5-46ed-a837-4764a3e29385
+	queryGroup: Fatos
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression DiasUteisTrimestre =
+		(ano, trimestre) =>
+		let
+		    //ano=2022,
+		    //mes= 1,
+		    Fonte = dCalendario,
+		    #"Linhas Filtradas" = Table.SelectRows(Fonte, each ([NomeDia] <> "domingo" and [NomeDia] <> "sábado")),
+		    #"Outras Colunas Removidas" = Table.SelectColumns(#"Linhas Filtradas",{"NomeDia", "Data", "Ano", "Trimestre"}),
+		    #"Colunas Removidas" = Table.RemoveColumns(#"Outras Colunas Removidas",{"NomeDia"}),
+		    TabelaFiltrada = Table.SelectRows(#"Colunas Removidas", each ([Ano] = ano) and ([Trimestre] = trimestre)),
+		    #"Personalização Adicionada" = Table.AddColumn(TabelaFiltrada, "DiasUteis", each Table.RowCount(TabelaFiltrada)),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Personalização Adicionada",{{"DiasUteis", Int64.Type}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: 43d21e00-60bc-48a1-ab1a-1f9bbd8be3e2
+	queryGroup: Dimensões
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Function
+
+expression 'Foto Produto' =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\PinskiDatabase_Fotos.xlsx"), null, true),
+		    #"Foto Produto_Sheet" = Fonte{[Item="Foto Produto",Kind="Sheet"]}[Data],
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Foto Produto_Sheet",{{"Column1", type text}, {"Column2", type text}}),
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Tipo Alterado", [PromoteAllScalars=true]),
+		    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Produto", type text}, {"URL", type text}})
+		in
+		    #"Tipo Alterado1"
+	lineageTag: 4fc7c134-2d26-4cd9-a6b9-39960cf72b62
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression 'Foto Vendedor' =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\PinskiDatabase_Fotos.xlsx"), null, true),
+		    #"Foto Vendedor_Sheet" = Fonte{[Item="Foto Vendedor",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Foto Vendedor_Sheet", [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id_vendedor", Int64.Type}, {"URL", type text}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: f953cd86-f16b-4dd8-ab84-656a5aa5926b
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

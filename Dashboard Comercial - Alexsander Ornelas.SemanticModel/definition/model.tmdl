@@ -1,0 +1,43 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Dimensões
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Fatos
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup Medidas
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup Auxiliares
+
+	annotation PBI_QueryGroupOrder = 3
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBIDesktopVersion = 2.126.927.0 (24.02)
+
+annotation PBI_QueryOrder = ["fVendas","Meta 2017","Metas 2018 e 2019","fMetas","fEstoque","dCliente","dProduto_Vendas","dProduto_Estoque","dProduto","dSubcategoria","dCalendario","_Medidas Geral","_Medidas Tempo","NavCrescimento","SegmentacaoCrescimento","CaminhoExtracoes","CaminhoPlanilhasManuais","DeParaCliente"]
+
+ref table fVendas
+ref table fMetas
+ref table fEstoque
+ref table dCliente
+ref table dProduto
+ref table dCalendario
+ref table '_Medidas Geral'
+ref table '_Medidas Tempo'
+ref table NavCrescimento
+ref table SegmentacaoCrescimento
+
+ref cultureInfo pt-BR
+

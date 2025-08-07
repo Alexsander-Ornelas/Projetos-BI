@@ -1,0 +1,35 @@
+table dStatus
+	lineageTag: 8cd74ec6-a496-4e0f-b317-1c852df49f08
+
+	column 'ID Status'
+		dataType: int64
+		formatString: 0
+		lineageTag: 51ae8cc3-a056-4919-a6c4-2fd99f41050b
+		summarizeBy: none
+		sourceColumn: ID Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: ee21f28d-6aad-4d01-936b-656bce8bedf0
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dStatus = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Chamados\Chamados de Suporte (SAC) com Calculo de SLA\Desafio\BaseDados\BaseCadastros.xlsx"), null, true),
+				    dStatus_Sheet = Fonte{[Item="dStatus",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(dStatus_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID Status", Int64.Type}, {"Status", type text}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

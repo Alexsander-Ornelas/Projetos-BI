@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Chamados de Suporte da TI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d92d7aeb-078e-90a3-4fea-c5eb96b6b6f1"
+  }
+}

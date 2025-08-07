@@ -1,0 +1,72 @@
+table dMotivo
+	lineageTag: 3b0a37e9-ee4d-4a24-9d20-454591e8a97e
+
+	column 'ID Motivo'
+		dataType: int64
+		formatString: 0
+		lineageTag: 86d4e066-5889-4b6a-b195-048f5f3ec9e8
+		summarizeBy: none
+		sourceColumn: ID Motivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Motivo
+		dataType: string
+		lineageTag: 0bb93b6e-3637-407c-985d-6dd73a8bc2f5
+		summarizeBy: none
+		sourceColumn: Motivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Sistema'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8da870e9-a413-405a-8512-f866819af6d2
+		summarizeBy: none
+		sourceColumn: ID Sistema
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID SLA'
+		dataType: int64
+		formatString: 0
+		lineageTag: c0dc135f-7721-48ec-bd7c-cf86fca3f328
+		summarizeBy: none
+		sourceColumn: ID SLA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SLA Tempo (min)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 653feb72-c3aa-40ad-b9fa-b31757eba6c0
+		summarizeBy: none
+		sourceColumn: SLA Tempo (min)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SLA Descricao'
+		dataType: string
+		lineageTag: aff50164-4c01-46a4-a355-da6dbba0c459
+		summarizeBy: none
+		sourceColumn: SLA Descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dMotivo = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Chamados\Chamados de Suporte (SAC) com Calculo de SLA\Desafio\BaseDados\BaseCadastros.xlsx"), null, true),
+				    dMotivo_Sheet = Fonte{[Item="dMotivo",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(dMotivo_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID Motivo", Int64.Type}, {"Motivo", type text}, {"ID Sistema", Int64.Type}, {"ID SLA", Int64.Type}}),
+				    #"Consultas Mescladas" = Table.NestedJoin(#"Tipo Alterado", {"ID SLA"}, dSLA, {"ID SLA"}, "dSLA", JoinKind.LeftOuter),
+				    #"dSLA Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas", "dSLA", {"SLA Tempo (min)", "SLA Descricao"}, {"SLA Tempo (min)", "SLA Descricao"})
+				in
+				    #"dSLA Expandido"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

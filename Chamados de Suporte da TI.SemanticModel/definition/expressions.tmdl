@@ -1,0 +1,62 @@
+expression dSLA =
+		let
+		    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Chamados\Chamados de Suporte (SAC) com Calculo de SLA\Desafio\BaseDados\BaseCadastros.xlsx"), null, true),
+		    dSLA_Sheet = Fonte{[Item="dSLA",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(dSLA_Sheet, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID SLA", Int64.Type}, {"SLA Tempo (min)", Int64.Type}, {"SLA Descricao", type text}})
+		in
+		    #"Tipo Alterado"
+	lineageTag: 6db126c6-0fe8-4c1d-8fd1-c9e21b53b3cf
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression Parâmetro1 = #"Arquivo de Amostra" meta [IsParameterQuery=true, BinaryIdentifier=#"Arquivo de Amostra", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: f26815d2-633a-4335-9efb-57fdf696e011
+	queryGroup: 'Transformar Arquivo de BaseDados\Consultas Auxiliares'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar o Arquivo de Exemplo' =
+		let
+		    Fonte = Excel.Workbook(Parâmetro1, null, true),
+		    fMovimentacoes_Sheet = Fonte{[Item="fMovimentacoes",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(fMovimentacoes_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Cabeçalhos Promovidos"
+	lineageTag: eaaf56fd-1430-47f1-b408-89fd1bd741b9
+	queryGroup: 'Transformar Arquivo de BaseDados'
+
+	annotation PBI_ResultType = Table
+
+expression 'Arquivo de Amostra' =
+		let
+		    Fonte = Folder.Files("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Chamados\Chamados de Suporte (SAC) com Calculo de SLA\Desafio\BaseDados"),
+		    #"Linhas Filtradas" = Table.SelectRows(Fonte, each ([Name] <> "BaseCadastros.xlsx")),
+		    Navegação1 = #"Linhas Filtradas"{0}[Content]
+		in
+		    Navegação1
+	lineageTag: dddc31b8-8c74-495c-8c1c-54173774ef35
+	queryGroup: 'Transformar Arquivo de BaseDados\Consultas Auxiliares'
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar Arquivo' =
+		let
+		    Fonte = (Parâmetro1 as binary) => let
+		    Fonte = Excel.Workbook(Parâmetro1, null, true),
+		    fMovimentacoes_Sheet = Fonte{[Item="fMovimentacoes",Kind="Sheet"]}[Data],
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(fMovimentacoes_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Cabeçalhos Promovidos"
+		in
+		    Fonte
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transformar o Arquivo de Exemplo""}" ]
+	lineageTag: 0be84ecb-2fa9-4519-a18e-ced63d3a7708
+	queryGroup: 'Transformar Arquivo de BaseDados\Consultas Auxiliares'
+
+	annotation PBI_ResultType = Function
+

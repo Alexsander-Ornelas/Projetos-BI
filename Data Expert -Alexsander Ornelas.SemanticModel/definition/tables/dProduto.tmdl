@@ -1,0 +1,81 @@
+table dProduto
+	lineageTag: e0a1c2cd-c997-444c-a48d-fc868b2b5087
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 717ba018-069f-43a1-9b72-e5d93b1ac2a0
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c891482-1d1e-4c27-adc9-519d94aee498
+		summarizeBy: none
+		sourceColumn: categoria_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao
+		dataType: string
+		lineageTag: e3fc8025-3b95-486b-b837-baef317197ef
+		summarizeBy: none
+		sourceColumn: descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column tamanho
+		dataType: string
+		lineageTag: c12874e2-9ff3-42e9-af94-b56c76c0e11a
+		summarizeBy: none
+		sourceColumn: tamanho
+
+		annotation SummarizationSetBy = Automatic
+
+	column custoUnitario
+		dataType: int64
+		formatString: 0
+		lineageTag: b7b4d7cd-1901-4ab5-9217-c088aa939fbb
+		summarizeBy: sum
+		sourceColumn: custoUnitario
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_descricao
+		dataType: string
+		lineageTag: e9c70946-b428-41b5-b11f-4f9b8bce7282
+		summarizeBy: none
+		sourceColumn: categoria_descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL
+		dataType: string
+		lineageTag: 8882cdf0-41ec-4bbf-8042-2b0eac6f8643
+		summarizeBy: none
+		sourceColumn: URL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dProduto = m
+		mode: import
+		queryGroup: Dimensões
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+				    Produto_Sheet = Fonte{[Item="Produto",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Produto_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"categoria_id", Int64.Type}, {"descricao", type text}, {"tamanho", type text}, {"custoUnitario", Int64.Type}}),
+				    #"Consultas Mescladas" = Table.NestedJoin(#"Tipo Alterado", {"categoria_id"}, CategoriaProduto, {"id"}, "CategoriaProduto", JoinKind.LeftOuter),
+				    #"CategoriaProduto Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas", "CategoriaProduto", {"descricao"}, {"descricao.1"}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"CategoriaProduto Expandido",{{"descricao.1", "categoria_descricao"}}),
+				    #"Consultas Mescladas1" = Table.NestedJoin(#"Colunas Renomeadas", {"descricao"}, #"Foto Produto", {"Produto"}, "Foto Produto", JoinKind.LeftOuter),
+				    #"Foto Produto Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas1", "Foto Produto", {"URL"}, {"URL"})
+				in
+				    #"Foto Produto Expandido"
+
+	annotation PBI_ResultType = Table
+

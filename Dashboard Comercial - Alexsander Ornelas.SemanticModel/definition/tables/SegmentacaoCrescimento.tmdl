@@ -1,0 +1,45 @@
+table SegmentacaoCrescimento
+	lineageTag: d1f086a9-e6f4-494b-b02e-b349e488d617
+
+	column Min
+		dataType: double
+		lineageTag: e9f5d75f-47b5-4d1f-8571-045199dc0858
+		summarizeBy: sum
+		sourceColumn: Min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Max
+		dataType: double
+		lineageTag: 79f67b4d-3e13-47d9-971b-9745bfdb4db1
+		summarizeBy: sum
+		sourceColumn: Max
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Crescimento
+		dataType: string
+		lineageTag: fb1b2179-97ee-410b-9453-13c04af776ef
+		summarizeBy: none
+		sourceColumn: Crescimento
+		sortByColumn: Min
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SegmentacaoCrescimento-4ab37e7b-bc38-4345-aa8f-bba22995030c = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WcswpyVfSUTIyMFAFUoYGBiBGrE60ku/hlSmZICljsIwRTNwpMbMCJKwLVQtREBsLAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Crescimento = _t, Min = _t, Max = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Crescimento", type text}, {"Min", Percentage.Type}, {"Max", Percentage.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+

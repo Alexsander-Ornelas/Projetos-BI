@@ -1,0 +1,31 @@
+table NavCrescimento
+	lineageTag: c86e2d91-55eb-4fdc-a3c3-c52afc4d1a4a
+
+	column Ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: ec98f75e-4f47-4024-96d2-14fe9d2fa6dd
+		summarizeBy: sum
+		sourceColumn: Ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column Menu
+		dataType: string
+		lineageTag: 7d0793d3-4166-4cf7-a9db-8ffa726055df
+		summarizeBy: none
+		sourceColumn: Menu
+
+		annotation SummarizationSetBy = Automatic
+
+	partition NavCrescimento-758de372-0661-46cc-8022-042f6fe80653 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlTSUXJPzU8vSkzLTFSK1YlWMgKKBBTlp5SW5CvFxgIA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Ordem = _t, Menu = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Ordem", Int64.Type}, {"Menu", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

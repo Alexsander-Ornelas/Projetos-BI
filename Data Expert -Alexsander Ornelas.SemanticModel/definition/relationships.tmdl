@@ -1,0 +1,40 @@
+relationship f5334869-8120-4ea1-804d-0caf15f820e4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dCalendario.Data
+	toColumn: LocalDateTable_6fadddf9-7771-4895-b4ee-a47c26600aea.Date
+
+relationship 74d87dcb-ec9f-42a2-a63c-586c0d918a95
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dCalendario.InicioMes
+	toColumn: LocalDateTable_c44bead8-db2a-48eb-bb0b-b1adf00d3ad0.Date
+
+relationship 5be70a4f-b944-4aa4-99fa-80a3a0361997
+	fromColumn: fVendas.data
+	toColumn: dCalendario.Data
+
+relationship 94a3cdb6-94a6-43b3-b7f6-4f556aa2c85c
+	fromColumn: fVendas.produto_id
+	toColumn: dProduto.id
+
+relationship b3c3dcc6-93ba-4093-87ac-0b904b487e0f
+	fromColumn: fVendas.vendedor_id
+	toColumn: dVendedor.id
+
+relationship 87021e4f-4841-4f0f-8154-45fce7fa2555
+	fromColumn: fVendas.cliente_id
+	toColumn: dCliente.id
+
+relationship 9715f11d-fd81-44f4-bf0d-8a53e0044394
+	fromColumn: fMetas.Data
+	toColumn: dCalendario.Data
+
+relationship 41207326-397f-4bb7-9b0e-4d357df9dece
+	toCardinality: many
+	fromColumn: fMetas.gerente_id
+	toColumn: dVendedor.gerente_id
+
+relationship f2ba92fc-d645-420d-a11e-e7a827ae2ccc
+	toCardinality: many
+	fromColumn: fMetas.categoria_id
+	toColumn: dProduto.categoria_id
+

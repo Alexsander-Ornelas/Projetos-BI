@@ -1,0 +1,64 @@
+table fDataMovimentacao
+	lineageTag: a05e663c-c51c-4f12-ba37-df7c6f9a909a
+
+	column 'ID Chamado'
+		dataType: int64
+		formatString: 0
+		lineageTag: a206260e-717e-4624-9130-72d04906e735
+		summarizeBy: sum
+		sourceColumn: ID Chamado
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Status'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b1b54a7-f239-42c6-9de0-42810f91534b
+		summarizeBy: none
+		sourceColumn: ID Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tempo Gasto (seg)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f2b8a4b-12d3-4a94-b397-6a8c1881101f
+		summarizeBy: sum
+		sourceColumn: Tempo Gasto (seg)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Movimento'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ca9c2425-a6fd-4c5c-99b1-4510be78af4f
+		summarizeBy: none
+		sourceColumn: Data Movimento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fDataMovimentacao = m
+		mode: import
+		source =
+				let
+				    Fonte = Folder.Files("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Chamados\Chamados de Suporte (SAC) com Calculo de SLA\Desafio\BaseDados"),
+				    #"Linhas Filtradas" = Table.SelectRows(Fonte, each ([Name] <> "BaseCadastros.xlsx")),
+				    #"Arquivos Ocultos Filtrados1" = Table.SelectRows(#"Linhas Filtradas", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar Função Personalizada1" = Table.AddColumn(#"Arquivos Ocultos Filtrados1", "Transformar Arquivo", each #"Transformar Arquivo"([Content])),
+				    #"Colunas Renomeadas1" = Table.RenameColumns(#"Invocar Função Personalizada1", {"Name", "Nome da Origem"}),
+				    #"Outras Colunas Removidas1" = Table.SelectColumns(#"Colunas Renomeadas1", {"Nome da Origem", "Transformar Arquivo"}),
+				    #"Coluna de Tabela Expandida1" = Table.ExpandTableColumn(#"Outras Colunas Removidas1", "Transformar Arquivo", Table.ColumnNames(#"Transformar Arquivo"(#"Arquivo de Amostra"))),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Coluna de Tabela Expandida1",{{"Nome da Origem", type text}, {"Base de Atendimentos", type any}, {"Column2", type any}, {"Column3", type any}, {"Column4", type any}}),
+				    #"Linhas Filtradas1" = Table.SelectRows(#"Tipo Alterado", each ([Column2] <> null)),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Linhas Filtradas1", [PromoteAllScalars=true]),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Cabeçalhos Promovidos",{"Movimentacoes2015.xlsx"}),
+				    #"Linhas Filtradas2" = Table.SelectRows(#"Colunas Removidas", each ([ID Status] <> "ID Status")),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Linhas Filtradas2",{{"ID Chamado", Int64.Type}, {"ID Status", Int64.Type}, {"Tempo Gasto (seg)", Int64.Type}, {"Data Movimento", type date}}),
+				    #"Linhas Classificadas" = Table.Sort(#"Tipo Alterado1",{{"Data Movimento", Order.Descending}})
+				in
+				    #"Linhas Classificadas"
+
+	annotation PBI_ResultType = Table
+

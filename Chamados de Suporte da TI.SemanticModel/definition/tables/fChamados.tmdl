@@ -1,0 +1,107 @@
+table fChamados
+	lineageTag: b471f403-5933-4ea9-b7e2-4e01f871de29
+
+	column 'ID Chamado'
+		dataType: int64
+		formatString: 0
+		lineageTag: 05c738de-774e-4f4e-bda4-9c01cf90ec92
+		summarizeBy: sum
+		sourceColumn: ID Chamado
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Motivo'
+		dataType: int64
+		formatString: 0
+		lineageTag: 45ab838f-1eff-4713-858b-ce5f4aa9b1ed
+		summarizeBy: none
+		sourceColumn: ID Motivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_aberto
+		dataType: int64
+		formatString: 0
+		lineageTag: 493f7ee2-9f26-498c-a579-01434636293e
+		summarizeBy: sum
+		sourceColumn: user_aberto
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_operador
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f193c69-066b-4022-bcfa-0aae04b195f3
+		summarizeBy: none
+		sourceColumn: user_operador
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Abertura'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: a1a554a5-fed7-465b-9494-55329129dfbf
+		summarizeBy: none
+		sourceColumn: Data Abertura
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Data Fechamento'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: edd079c5-ab89-4385-8914-f6098a73b7ce
+		summarizeBy: none
+		sourceColumn: Data Fechamento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'ID Status'
+		dataType: int64
+		formatString: 0
+		lineageTag: cb24ee19-bdf9-470f-bd30-1b9488bac2f3
+		summarizeBy: none
+		sourceColumn: ID Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SLA Atendido' = ```
+			
+			VAR vID = fChamados[ID Chamado]
+			VAR vOcorrido = 
+			CALCULATE(
+			    SUM(fDataMovimentacao[Tempo Gasto (seg)]),
+			    FILTER(
+			        fDataMovimentacao,
+			        fDataMovimentacao[ID Chamado] = vID
+			    )
+			)
+			var vSLA = RELATED(dMotivo[SLA Tempo (min)]) * 60
+			RETURN  
+			IF (vOcorrido > vSLA, 0, 1)
+			```
+		formatString: 0
+		lineageTag: 5a7dbd4c-e313-4e8e-af31-0b1f7f8dece6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fChamados = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Chamados\Chamados de Suporte (SAC) com Calculo de SLA\Desafio\BaseDados\BaseCadastros.xlsx"), null, true),
+				    fChamados_Sheet = Fonte{[Item="fChamados",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(fChamados_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID Chamado", Int64.Type}, {"ID Motivo", Int64.Type}, {"user_aberto", Int64.Type}, {"user_operador", Int64.Type}, {"Data Abertura", type date}, {"Data Fechamento", type date}, {"ID Status", Int64.Type}}),
+				    #"Linhas Classificadas" = Table.Sort(#"Tipo Alterado",{{"Data Abertura", Order.Ascending}})
+				in
+				    #"Linhas Classificadas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

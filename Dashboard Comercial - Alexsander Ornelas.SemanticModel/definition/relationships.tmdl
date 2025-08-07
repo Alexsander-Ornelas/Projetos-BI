@@ -1,0 +1,40 @@
+relationship c7062e60-a32a-48b3-84fd-59b798b3c50e
+	fromColumn: fVendas.'ID Cliente'
+	toColumn: dCliente.'ID Cliente'
+
+relationship af31ef6d-4e09-4675-9b5a-1e966c40c545
+	fromColumn: fVendas.'ID Produto'
+	toColumn: dProduto.'ID Produto'
+
+relationship 74aa6af6-422b-4c40-a89c-0b4bba607dd7
+	fromColumn: fEstoque.'ID Produto'
+	toColumn: dProduto.'ID Produto'
+
+relationship cd4c6ae3-1c9f-4df2-85b2-408d6c78712c
+	fromColumn: fEstoque.'Data Contagem'
+	toColumn: dCalendario.'ID Data'
+
+relationship 475712b4-eeaa-49d9-82c0-99b658087a08
+	fromColumn: fVendas.'Data Venda'
+	toColumn: dCalendario.'ID Data'
+
+relationship 825c848a-27c7-4707-b4bb-94a858a41807
+	isActive: false
+	fromColumn: fVendas.'Data Envio'
+	toColumn: dCalendario.'ID Data'
+
+relationship 045b38dc-41f3-4371-a6c3-c170f8292835
+	toCardinality: many
+	fromColumn: fMetas.Ano
+	toColumn: dCalendario.Ano
+
+relationship f45b4fa2-6dd9-420e-852b-74266272f3df
+	toCardinality: many
+	fromColumn: fMetas.Categoria
+	toColumn: dProduto.Categoria
+
+relationship d0e61212-d2a8-49d8-ac5b-c401dc4fd962
+	toCardinality: many
+	fromColumn: fMetas.Continente
+	toColumn: dCliente.Continente
+

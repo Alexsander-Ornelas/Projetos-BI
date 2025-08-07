@@ -1,0 +1,106 @@
+table fVendas
+	lineageTag: 22a55938-7dfb-478e-b6a8-201bbb3672bd
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: bd8bf54a-9d53-4eca-84de-68e03c6781c1
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column data
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3bb73583-50be-4e12-a272-c42850ded7b0
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nfe
+		dataType: string
+		lineageTag: 952fa805-0f7d-4740-bbc4-094bfab74d9e
+		summarizeBy: none
+		sourceColumn: nfe
+
+		annotation SummarizationSetBy = Automatic
+
+	column cliente_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 95989c55-4ea6-43e1-837f-54fb079831c5
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column produto_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f99c709f-3de2-403a-b53f-600eaac55931
+		summarizeBy: none
+		sourceColumn: produto_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_quantidade
+		dataType: int64
+		formatString: 0
+		lineageTag: 80eeb65b-0750-447c-8d7c-1e890311a9fd
+		summarizeBy: sum
+		sourceColumn: item_quantidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_unitario
+		dataType: double
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 4fd692c3-9b9f-4d45-be55-87330e344ecb
+		summarizeBy: sum
+		sourceColumn: valor_unitario
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column valor_desconto
+		dataType: double
+		formatString: "R$"\ #,0.0000;-"R$"\ #,0.0000;"R$"\ #,0.0000
+		lineageTag: 64f83525-9666-4207-b3ba-0fe27a9ece24
+		summarizeBy: sum
+		sourceColumn: valor_desconto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column vendedor_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f383d8a6-ed23-4e48-ba23-b8a6ba42bb9b
+		summarizeBy: none
+		sourceColumn: vendedor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fVendas = m
+		mode: import
+		queryGroup: Fatos
+		source =
+				let
+				    Fonte = Table.NestedJoin(Vendas, {"id"}, ItensVendas, {"vendas_id"}, "ItensVendas", JoinKind.LeftOuter),
+				    #"ItensVendas Expandido" = Table.ExpandTableColumn(Fonte, "ItensVendas", {"produto_id", "item_quantidade", "valor_unitario", "valor_bruto"}, {"produto_id", "item_quantidade", "valor_unitario", "valor_bruto.1"}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"ItensVendas Expandido", "valor_desconto", each [nf_desconto] * [valor_bruto.1] / [valor_bruto]),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Personalização Adicionada",{"nf_desconto", "valor_bruto", "valor_venda", "valor_bruto.1"}),
+				    #"Consultas Mescladas" = Table.NestedJoin(#"Colunas Removidas", {"cliente_id"}, ClientesVendedores, {"cliente_id"}, "ClientesVendedores", JoinKind.LeftOuter),
+				    #"ClientesVendedores Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas", "ClientesVendedores", {"vendedor_id"}, {"vendedor_id"}),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"ClientesVendedores Expandido",{{"valor_unitario", type number}, {"valor_desconto", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

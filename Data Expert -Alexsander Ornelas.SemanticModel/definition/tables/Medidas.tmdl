@@ -1,0 +1,313 @@
+table Medidas
+	lineageTag: dbe96605-ee81-4e65-ad8a-ba193c65d2db
+
+	measure '$ Ticket Médio' = DIVIDE([$ Faturamento], [Notas Emitidas])
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: Faturamento
+		lineageTag: 172f7db1-962f-4889-9ae8-736ba7f8b434
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '$ Faturamento' =
+			
+			SUMX(
+			    fVendas,
+			    fVendas[item_quantidade] * fVendas[valor_unitario] - fVendas[valor_desconto]
+			)
+		displayFolder: Faturamento
+		lineageTag: adab0379-a666-4878-94cc-89ebf60afd40
+
+		formatStringDefinition =
+				VAR vFat = [$ Faturamento]
+				VAR vFormat=
+				SWITCH(
+				    TRUE(),
+				    vFat > 1E6, FORMAT(vFat, "R$#0,,.0 Mi"),
+				    vFat > 1E3, FORMAT(vFat, "R$#0,.0 K"),
+				    FORMAT(vFat, "#0")
+				)
+				Var vMetaFormat = FORMAT([% Faturamento vs Meta], "⇧0%;⇩-0%")
+				RETURN
+				"""" &
+				 vFormat &
+				 " | " &
+				 vMetaFormat &
+				  """"
+
+	measure 'Itens Vendidos' = SUM(fVendas[item_quantidade])
+		formatString: 0
+		displayFolder: Visuais
+		lineageTag: 6ca640c9-2581-4a70-ae5d-4b775e4c12af
+
+	measure 'Notas Emitidas' = DISTINCTCOUNT(fVendas[nfe])
+		formatString: #,0
+		displayFolder: Visuais
+		lineageTag: b667b9ac-e39a-467b-bdfd-7dcf37723f79
+
+	measure 'Preço Unitário Médio' = AVERAGE(fVendas[valor_unitario])
+		displayFolder: Visuais
+		lineageTag: 67db7edc-ca5e-4486-a26a-fed5f3bae5f8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '$ Meta Total' = SUM(fMetas[Valor])
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: Faturamento
+		lineageTag: 9b5606e5-904e-4380-a6d1-7503f49d3fc6
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Fator Vendedor' = ```
+			
+			VAR vCountVendedores = COUNTROWS(dVendedor)
+			VAR vCountVendedoresPorGerente=
+			CALCULATE(
+			    COUNTROWS(dVendedor),
+			    ALL(dVendedor),
+			    VALUES(dVendedor[gerente_id])
+			)
+			VAR vFator = DIVIDE(vCountVendedores,vCountVendedoresPorGerente)
+			RETURN
+			vFator 
+			```
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: Visuais
+		lineageTag: 4be8b874-637b-48c5-8ed1-9ee4307d6c2a
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Fator Produtor' =
+			
+			VAR vFatPY = CALCULATE([$ Faturamento],PREVIOUSYEAR(dCalendario[Data]))
+			VAR vFatPYTotal=
+			CALCULATE(
+			    [$ Faturamento],
+			    PREVIOUSYEAR(dCalendario[Data]),
+			    ALL(dProduto),
+			    VALUES(dProduto[categoria_id])
+			)
+			VAR vFator = DIVIDE(vFatPY,vFatPYTotal)
+			RETURN
+			vFator
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: Visuais
+		lineageTag: 01e929d9-ab15-467d-b7a2-702dbff58029
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '$ Meta Diluída' =
+			
+			SUMX(
+			    CROSSJOIN(
+			        VALUES(dProduto[categoria_id]),
+			        VALUES(dVendedor[gerente_id])
+			    ),
+			    [$ Meta Total] * [Fator Produtor] *[Fator Vendedor]
+			)
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: Faturamento
+		lineageTag: e57c54d2-81ae-4be5-aae5-f188079ad70a
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '$ Meta MTD' =
+			
+			CALCULATE(
+			    [$ Meta Diluída],
+			    DATESMTD(dCalendario[Data])
+			)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		displayFolder: Forecast
+		lineageTag: 9d213ac1-025f-4f29-ac57-c25d16cc5c16
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '$ Faturamento MTD' =
+			
+			CALCULATE(
+			    [$ Faturamento],
+			    DATESMTD(dCalendario[Data])
+			)
+		displayFolder: Faturamento
+		lineageTag: d9cc39bc-6ca8-4928-8205-66ec0bb917e5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '$ Faturamento vs Meta' = [$ Faturamento] - [$ Meta Diluída]
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: Forecast
+		lineageTag: 3ffa908a-5229-4763-9a21-ea678c1dee4a
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Cores Visuais Meta' =
+			
+			IF(
+			    [$ Faturamento vs Meta] > 0,
+			    "#0D6ABF",   // NÃO BATEU A META
+			    "#744EC2"     //BATEU A META
+			)
+		displayFolder: Visuais
+		lineageTag: 0fa30a59-5a63-45cb-afba-670155f388c2
+
+	measure 'Rótulo Barras' =
+			
+			VAR vFat = [$ Faturamento]
+			VAR vFormat =
+			SWITCH(
+			    TRUE(),
+			    vFat > 1E6, FORMAT(vFat,"#0.0"),
+			    vFat > 1E3, FORMAT(vFat,"#0.0"),
+			    FORMAT(vFat, "#0.0")
+			)
+			RETURN
+			vFormat
+		displayFolder: Visuais
+		lineageTag: d398701c-ab8b-42d7-be46-f391d0d56cf7
+
+	measure '$ Faturamento Cartão' =
+			
+			SUMX(
+			    fVendas,
+			    fVendas[item_quantidade] * fVendas[valor_unitario] - fVendas[valor_desconto]
+			)
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: Faturamento
+		lineageTag: 42cd10b2-f499-467d-9d78-33e9ef74f83e
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Faturamento vs Meta' =
+			
+			VAR vMeta=
+			DIVIDE(
+			    [$ Faturamento vs Meta],
+			    [$ Meta Diluída]
+			)
+			RETURN
+			vMeta
+		displayFolder: Faturamento
+		lineageTag: 46c842a1-6b57-40bd-8eb4-54c91b617d97
+
+		formatStringDefinition = "⇧0% acima da meta;⇩-0% abaixo da meta"
+
+	measure '$ Faturamento vs Meta por Mês' = [$ Faturamento]
+		displayFolder: Faturamento
+		lineageTag: f5729f06-503d-48ce-a6e1-e4e58d477fdb
+
+		formatStringDefinition = "#0,.0 k"
+
+	measure '% YoY Total em Faturamento' =
+			
+			VAR vAnoAnterior = CALCULATE([$ Faturamento], SAMEPERIODLASTYEAR(dCalendario[Data]))
+			RETURN
+			DIVIDE([$ Faturamento] - vAnoAnterior, vAnoAnterior)
+		displayFolder: %YoY
+		lineageTag: 01e916cd-2aa0-4b3a-8923-5fceab539a01
+
+		formatStringDefinition = "⇧0% vs ano anterior;⇩ -0% vs ano anterior;Zero"
+
+	measure '% YoY Total em Fat vs Meta' =
+			
+			VAR vAnoAnterior = CALCULATE([% Faturamento vs Meta], SAMEPERIODLASTYEAR(dCalendario[Data]))
+			RETURN
+			DIVIDE([% Faturamento vs Meta] - vAnoAnterior, vAnoAnterior)
+		displayFolder: %YoY
+		lineageTag: 7a6d6be1-4540-4097-ae2d-a0f5a27e81ca
+
+		formatStringDefinition = "⇧0% vs ano anterior;⇩ -0% Abaixo da Meta;Zero"
+
+	measure '% YoY Total em NFs Emitidas' =
+			
+			VAR vAnoAnterior = CALCULATE([Notas Emitidas], SAMEPERIODLASTYEAR(dCalendario[Data]))
+			RETURN
+			DIVIDE( [Notas Emitidas] -vAnoAnterior, vAnoAnterior)
+		displayFolder: %YoY
+		lineageTag: 4078909e-7bec-4f11-bb93-7b6dd36a49ed
+
+		formatStringDefinition = "⇧0% vs ano anterior;⇩ -0% vs ano anterior;Zero"
+
+	measure '% YoY Total em Ticket Médio' =
+			
+			VAR vAnoAnterior = CALCULATE([$ Ticket Médio], SAMEPERIODLASTYEAR(dCalendario[Data]))
+			RETURN
+			DIVIDE([$ Ticket Médio] - vAnoAnterior, vAnoAnterior)
+		displayFolder: %YoY
+		lineageTag: 2e6ddfd1-25a7-47cf-9659-47f6eab87061
+
+		formatStringDefinition = "⇧0% vs ano anterior;⇩ -0% vs ano anterior;Zero"
+
+	measure 'Valor Linhas' = [$ Faturamento]
+		displayFolder: Visuais
+		lineageTag: d115944b-96ff-4cf5-b52c-0de66f3ad599
+
+		formatStringDefinition = """" & FORMAT( [% Faturamento vs Meta],"⇧0%;⇩-0%") & """"
+
+	measure '$ Faturamento MTD Até Hoje' =
+			
+			CALCULATE(
+			    [$ Faturamento MTD],
+			    dCalendario[Passado] = TRUE()
+			)
+		displayFolder: Faturamento
+		lineageTag: c881cb3b-c76c-4727-93e1-a5baa442d1df
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '$ Forecast' =
+			
+			VAR vNetaRestante =
+			CALCULATE(
+			    [$ Meta Diluída],
+			    dCalendario[Passado] = FALSE()
+			)
+			RETURN
+			[$ Faturamento] +vNetaRestante
+		displayFolder: Forecast
+		lineageTag: 58e8e0bd-3dfd-4337-a4db-dcd2b1cf1636
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '$ Forecast MTD' =
+			
+			CALCULATE(
+			    [$ Forecast],
+			    DATESMTD(dCalendario[Data])
+			)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		displayFolder: Forecast
+		lineageTag: b3fa8199-4113-495b-999c-17c3a6c39f5a
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure '% Forecast Vs Meta MTD' =
+			
+			VAR vDif = [$ Forecast MTD] -[$ Meta MTD]
+			VAR vDifPercent= DIVIDE( vDif, [$ Meta MTD])
+			RETURN
+			FORMAT(vDifPercent, "⇧0% acima da meta;⇩-0% abaixo da meta")
+		displayFolder: Forecast
+		lineageTag: f989328b-18aa-4d83-94f1-52b28794a07a
+
+	column 'Coluna 1'
+		dataType: string
+		isHidden
+		lineageTag: fe1a6208-8619-414f-8347-1dc617b93762
+		summarizeBy: none
+		sourceColumn: Coluna 1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

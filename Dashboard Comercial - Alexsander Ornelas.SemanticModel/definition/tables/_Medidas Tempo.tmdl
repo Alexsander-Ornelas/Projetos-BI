@@ -1,0 +1,207 @@
+table '_Medidas Tempo'
+	lineageTag: 513aeda3-1e67-4c81-8571-9a515c03c74f
+
+	measure 'Total Vendido LY' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    SAMEPERIODLASTYEAR(dCalendario[ID Data])
+			)
+		formatString: "R$"#,0;-"R$"#,0;"R$"#,0
+		lineageTag: f46a9142-ef44-4643-bb38-b881a1cb6802
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Total Vendido YoY %' = ```
+			
+			DIVIDE(
+			    [Total Vendido] - [Total Vendido LY], 
+			    [Total Vendido LY],
+			    BLANK()
+			)
+			```
+		formatString: #,0.00%;-#,0.00%;#,0.00%
+		lineageTag: a1d2df88-9242-4f55-adf6-e85862094ee6
+
+	measure 'Total Vendido PY' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    PREVIOUSYEAR(dCalendario[ID Data])
+			)
+		lineageTag: f0fe3e7f-50d0-4e98-8c1e-f09def9e5d4e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido LM' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    DATEADD(
+			        dCalendario[ID Data],
+			        -1,
+			        MONTH
+			    )
+			)
+		lineageTag: 4214352d-cf83-41c3-b20c-554e1758e362
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido PM' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    PREVIOUSMONTH(dCalendario[ID Data])
+			)
+		lineageTag: 716e3ea2-3ac0-414a-8a8d-b37316d3e7b2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido YTD' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    CALCULATETABLE(
+			        DATESYTD(dCalendario[ID Data]),
+			        dCalendario[Possui Vendas?] = TRUE()
+			    )
+			)
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: 3b37d914-33e0-4c38-867a-3234e011d337
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Total Vendido MTD' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    DATESMTD(dCalendario[ID Data])
+			)
+		lineageTag: 3f843795-2523-48d2-af19-e9c0406e7e47
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido Acumulado' =
+			
+			VAR MaxDiaContexto = MAX(dCalendario[ID Data])
+			RETURN
+			CALCULATE(
+			    [Total Vendido],
+			    FILTER(
+			        ALLSELECTED(dCalendario),
+			        dCalendario[ID Data] <= CALCULATE(MAX(dCalendario[ID Data]))
+			    )
+			)
+		lineageTag: 88e7c96e-122c-4775-a3f8-f5def9562c2d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido 2017' = ```
+			
+			CALCULATE(
+			    [Total Vendido], 
+			    dCalendario[Ano] = 2017
+			)
+			```
+		lineageTag: 33ede35a-f525-4b56-9c7c-13dbfc1c8eb5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido 2018' = ```
+			
+			CALCULATE(
+			    [Total Vendido], 
+			    dCalendario[Ano] = 2018
+			)
+			```
+		lineageTag: 3f4b82d5-7fbc-4ea3-a299-3090f1d2539b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido 2019' = ```
+			
+			CALCULATE(
+			    [Total Vendido], 
+			    dCalendario[Ano] = 2019
+			)
+			```
+		lineageTag: 5191d019-f4ef-4fe0-b578-989637adb520
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido LYTD' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    SAMEPERIODLASTYEAR(DATESYTD(dCalendario[ID Data]))
+			)
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: 0005629b-43dd-4ee5-aaad-a497d0cc57c7
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Total Vendido YoY' = [Total Vendido] - [Total Vendido LY]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 61801eb3-4490-40a6-9eb9-738702191568
+
+	measure 'Total Lucro LY' = CALCULATE([Total Lucro], SAMEPERIODLASTYEAR(dCalendario[ID Data]))
+		formatString: "R$"#,0;-"R$"#,0;"R$"#,0
+		lineageTag: 73e22d01-020e-422f-8d26-f3db1445e71e
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Total Lucro YoY' = [Total Lucro] - [Total Lucro LY]
+		formatString: "R$"#,0;-"R$"#,0;"R$"#,0
+		lineageTag: 1d16814b-2a62-4814-9d42-826fd6d06b87
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Total Lucro LYTD' =
+			
+			CALCULATE(
+			    [Total Lucro],
+			    SAMEPERIODLASTYEAR(DATESYTD(dCalendario[ID Data]))
+			)
+		formatString: "R$"#,0;-"R$"#,0;"R$"#,0
+		lineageTag: 47ada252-9e38-445f-aa40-d7cf052d5943
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Total Lucro YTD' =
+			
+			CALCULATE(
+			    [Total Lucro],
+			    CALCULATETABLE(
+			        DATESYTD(dCalendario[ID Data]),
+			        dCalendario[Possui Vendas?] = TRUE()
+			    )
+			)
+		lineageTag: f72cc126-cd01-476d-b71e-c5838e2e9b1b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Lucro YoY %' = ```
+			
+			DIVIDE(
+			    [Total Lucro] - [Total Lucro LY], 
+			    [Total Lucro LY]
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1521dd6e-07b2-4ee9-840e-2d892fe24fce
+
+	partition '_Medidas Tempo-fae42830-ee5b-49bb-9e5d-9751255d0ffe' = m
+		mode: import
+		queryGroup: Medidas
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

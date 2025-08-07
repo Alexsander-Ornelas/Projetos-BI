@@ -1,0 +1,38 @@
+{
+  "name": "Custom",
+  "dataColors": [
+    "#1E32C8",
+    "#E60546",
+    "#00D7FF",
+    "#FF00B4",
+    "#1E0C32",
+    "#C8055A",
+    "#3C0C6E",
+    "#121A2B"
+  ],
+  "visualStyles": {
+    "*": {
+      "*": {
+        "visualHeader": [
+          {
+            "background": {
+              "solid": {
+                "color": "#141E28"
+              }
+            },
+            "foreground": {
+              "solid": {
+                "color": "#9DADBD"
+              }
+            },
+            "border": {
+              "solid": {
+                "color": "#141E28"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+table fMetas
+	lineageTag: 28e39afe-ac43-4efe-8546-eda416f21bb2
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8a17b42f-153c-4400-baf9-54df8cf75b3d
+		summarizeBy: none
+		sourceColumn: Data
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column gerente_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 098dfd4b-6bfc-4fc0-ba36-14b3ef0466b0
+		summarizeBy: none
+		sourceColumn: gerente_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3094be76-af14-487d-a6b6-0ae61a5d43ff
+		summarizeBy: none
+		sourceColumn: categoria_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valor
+		dataType: double
+		lineageTag: e6a20070-16f8-486c-97ab-83f517b7dfa0
+		summarizeBy: sum
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fMetas = m
+		mode: import
+		queryGroup: Fatos
+		source =
+				let
+				    Fonte = Table.Combine({Meta_2022, Meta_2023})
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

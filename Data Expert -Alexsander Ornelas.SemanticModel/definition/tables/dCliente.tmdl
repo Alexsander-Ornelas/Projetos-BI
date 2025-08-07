@@ -1,0 +1,79 @@
+table dCliente
+	lineageTag: ea8d1444-defc-4f57-ad10-ea6b41792e96
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f4b3c59-3da6-4159-9134-8e0639a92ebc
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column geografia_id
+		dataType: int64
+		formatString: 0
+		lineageTag: aedadb58-2e6b-46ae-b5b6-78accf6a390f
+		summarizeBy: none
+		sourceColumn: geografia_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao
+		dataType: string
+		lineageTag: 8335a2bb-496f-4ced-b757-586580f7ca3c
+		summarizeBy: none
+		sourceColumn: descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column cidade
+		dataType: string
+		lineageTag: 5f4261c5-716a-4976-bb8e-cf362db37b71
+		summarizeBy: none
+		sourceColumn: cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column uf
+		dataType: string
+		lineageTag: 4ca5f181-8a25-4446-96bb-cfd3a119dce1
+		summarizeBy: none
+		sourceColumn: uf
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado
+		dataType: string
+		lineageTag: 98fac611-16c7-43cb-861a-ee1aed0efd45
+		summarizeBy: none
+		sourceColumn: estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Regiao
+		dataType: string
+		lineageTag: 875db4cb-9f05-4d13-a336-03b81b1e9e2a
+		summarizeBy: none
+		sourceColumn: Regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCliente = m
+		mode: import
+		queryGroup: Dimensões
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Alexsander Ornelas\Documents\Maxs\BI(Curso Maxs)\BI MAXS\Data Expert( Além do Básico)\Bases de Dados\BaseDadosOLTP.xlsx"), null, true),
+				    Cliente_Sheet = Fonte{[Item="Cliente",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Cliente_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"geografia_id", Int64.Type}, {"descricao", type text}}),
+				    #"Consultas Mescladas" = Table.NestedJoin(#"Tipo Alterado", {"geografia_id"}, Geografia, {"id"}, "Geografia", JoinKind.LeftOuter),
+				    #"Geografia Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas", "Geografia", {"cidade", "uf", "estado"}, {"cidade", "uf", "estado"}),
+				    #"Consultas Mescladas1" = Table.NestedJoin(#"Geografia Expandido", {"uf"}, RegioesBrasil, {"UF"}, "RegioesBrasil", JoinKind.LeftOuter),
+				    #"RegioesBrasil Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas1", "RegioesBrasil", {"Regiao"}, {"Regiao"})
+				in
+				    #"RegioesBrasil Expandido"
+
+	annotation PBI_ResultType = Table
+

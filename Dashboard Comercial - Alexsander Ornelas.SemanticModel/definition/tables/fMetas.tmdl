@@ -1,0 +1,62 @@
+table fMetas
+	isHidden
+	lineageTag: b80de251-be9f-4397-81b5-6c1324c62ece
+
+	column Ano
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0148cbb7-6399-47a2-bcec-f48d7d025c6a
+		summarizeBy: none
+		sourceColumn: Ano
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Continente
+		dataType: string
+		isHidden
+		lineageTag: c38d7d7a-802e-4235-a316-ce4acfdd7b7b
+		summarizeBy: none
+		sourceColumn: Continente
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoria
+		dataType: string
+		isHidden
+		lineageTag: c2c4cd64-d259-4100-8c28-983d4c876439
+		summarizeBy: none
+		sourceColumn: Categoria
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valor
+		dataType: double
+		isHidden
+		lineageTag: ccefbaa2-d0c2-47c6-8961-7e878d4f23ff
+		summarizeBy: sum
+		sourceColumn: Valor
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fMetas-0a8bb79d-686e-4474-8475-bd27e70a1e83 = m
+		mode: import
+		queryGroup: Fatos
+		source =
+				let
+				    Fonte = Table.Combine({#"Metas 2018 e 2019", #"Meta 2017"})
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,150 @@
+table dCalendario
+	lineageTag: 8b96d026-fe40-467d-a28b-a2b97ec196af
+	dataCategory: Time
+
+	column 'ID Data'
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: fb60b110-e614-4d3a-852b-6e0e1feb7efd
+		summarizeBy: none
+		sourceColumn: ID Data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: a5ff6dc4-0cf3-4318-bcce-4a354fe381fa
+		summarizeBy: none
+		sourceColumn: Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês
+		dataType: int64
+		formatString: 0
+		lineageTag: 1eeb4ba4-2ed9-40ac-9eb7-e4e3294fef82
+		summarizeBy: sum
+		sourceColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Mês'
+		dataType: string
+		lineageTag: 29870cd3-518e-40bc-960a-33f63e581d45
+		summarizeBy: none
+		sourceColumn: Nome do Mês
+		sortByColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dia
+		dataType: int64
+		formatString: 0
+		lineageTag: f7ce5ce5-785f-4a81-b3af-327b9ca44b19
+		summarizeBy: sum
+		sourceColumn: Dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dia da Semana'
+		dataType: int64
+		formatString: 0
+		lineageTag: 17bf6073-7c80-4fdc-a056-72c5744951e7
+		summarizeBy: sum
+		sourceColumn: Dia da Semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Dia'
+		dataType: string
+		lineageTag: 5401d648-3cde-47c7-91cc-5e64c131cd25
+		summarizeBy: none
+		sourceColumn: Nome do Dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semestre
+		dataType: string
+		lineageTag: f9df1263-8051-421a-803f-c07a60076e10
+		summarizeBy: none
+		sourceColumn: Semestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: 4f29ce3c-ffa9-413d-9cfe-dc3174b7b040
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês/Ano
+		dataType: string
+		lineageTag: de6d2309-c849-4083-b30e-9a6f9c846bc3
+		summarizeBy: none
+		sourceColumn: Mês/Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Possui Vendas?' = dCalendario[ID Data] <= MAX(fVendas[Data Venda])
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5897f32a-1b49-4bc7-9cd8-2c58f4ba6725
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Data
+		lineageTag: be544462-b252-418e-90be-429c1274f186
+
+		level Ano
+			lineageTag: 9c4a074a-47f7-4a6f-94fb-606bd859b049
+			column: Ano
+
+		level 'Nome do Mês'
+			lineageTag: f312b5c2-e302-4a00-83b4-344e249d4b5e
+			column: 'Nome do Mês'
+
+		level Dia
+			lineageTag: 545a8432-c0f9-459e-bec8-b13efdffc0f3
+			column: Dia
+
+	partition dCalendario-67d74320-67e2-46b7-8339-2de4e3bc84ef = m
+		mode: import
+		queryGroup: Dimensões
+		source =
+				let
+				    DataMin = List.Min(fVendas[Data Venda]),
+				    DataMax = List.Max(fVendas[Data Venda]),
+				    AnoMin = Date.Year(DataMin),
+				    AnoMax = Date.Year(DataMax),
+				    DataInicial = #date(AnoMin, 1, 1),
+				    DataFinal = #date(AnoMax, 12, 31),
+				    Duracao = Duration.Days(DataFinal - DataInicial) + 1,
+				    Fonte = List.Dates(DataInicial, Duracao, #duration(1, 0, 0, 0)),
+				    #"Convertido para Tabela" = Table.FromList(Fonte, Splitter.SplitByNothing(), null, null, ExtraValues.Error),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Convertido para Tabela",{{"Column1", type date}}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Tipo Alterado",{{"Column1", "Data"}}),
+				    #"Ano Inserido" = Table.AddColumn(#"Colunas Renomeadas", "Ano", each Date.Year([Data]), Int64.Type),
+				    #"Mês Inserido" = Table.AddColumn(#"Ano Inserido", "Mês", each Date.Month([Data]), Int64.Type),
+				    #"Nome do Mês Inserido" = Table.AddColumn(#"Mês Inserido", "Nome do Mês", each Date.MonthName([Data]), type text),
+				    #"Dia Inserido" = Table.AddColumn(#"Nome do Mês Inserido", "Dia", each Date.Day([Data]), Int64.Type),
+				    #"Dia da Semana Inserido" = Table.AddColumn(#"Dia Inserido", "Dia da Semana", each Date.DayOfWeek([Data]), Int64.Type),
+				    #"Nome do Dia Inserido" = Table.AddColumn(#"Dia da Semana Inserido", "Nome do Dia", each Date.DayOfWeekName([Data]), type text),
+				    #"Coluna Condicional Adicionada" = Table.AddColumn(#"Nome do Dia Inserido", "Semestre", each if [Mês] <= 6 then "S1" else "S2"),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Coluna Condicional Adicionada",{{"Semestre", type text}}),
+				    #"Coluna Condicional Adicionada1" = Table.AddColumn(#"Tipo Alterado1", "Trimestre", each if [Mês] <= 3 then "T1" else if [Mês] <= 6 then "T2" else if [Mês] <= 9 then "T3" else "T4"),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Coluna Condicional Adicionada1",{{"Trimestre", type text}}),
+				    #"Coluna Personalizada Adicionada" = Table.AddColumn(#"Tipo Alterado2", "Mês/Ano", each Text.Combine({Text.Start([Nome do Mês], 3), "/", Text.From([Ano], "pt-BR")}), type text),
+				    #"Colunas Renomeadas1" = Table.RenameColumns(#"Coluna Personalizada Adicionada",{{"Data", "ID Data"}})
+				in
+				    #"Colunas Renomeadas1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+

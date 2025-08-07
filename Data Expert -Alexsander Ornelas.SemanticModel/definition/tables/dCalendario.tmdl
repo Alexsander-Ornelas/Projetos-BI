@@ -1,0 +1,263 @@
+table dCalendario
+	lineageTag: ce5b3655-9273-4026-bdfa-3cf24e0d2f2f
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a8fc852e-22cc-4732-ae12-46eb006de858
+		summarizeBy: none
+		sourceColumn: Data
+
+		variation Variation
+			isDefault
+			relationship: f5334869-8120-4ea1-804d-0caf15f820e4
+			defaultHierarchy: LocalDateTable_6fadddf9-7771-4895-b4ee-a47c26600aea.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b46cc91-3947-4f5e-889d-c162352ddc6d
+		summarizeBy: sum
+		sourceColumn: Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column NomeMes
+		dataType: string
+		lineageTag: 2ef5bccf-ed0c-4b16-aa1f-09827734ed88
+		summarizeBy: none
+		sourceColumn: NomeMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesAbre
+		dataType: string
+		lineageTag: 2f764fcd-8e5d-4a89-9cb3-247b99bf37c1
+		summarizeBy: none
+		sourceColumn: MesAbre
+		sortByColumn: MesNum
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesAno
+		dataType: string
+		lineageTag: 4d3085bd-5616-4897-a003-5a84faa5d7aa
+		summarizeBy: none
+		sourceColumn: MesAno
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesNum
+		dataType: double
+		lineageTag: 1f1c9873-7963-4253-8fcb-43d073741a53
+		summarizeBy: sum
+		sourceColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AnoMesINT
+		dataType: double
+		lineageTag: 6af3a51a-6df2-4d88-aefb-15cb8b7b3b0e
+		summarizeBy: sum
+		sourceColumn: AnoMesINT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column InicioMes
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f7cd8c0b-d37a-491d-b0c0-c7441818fe9f
+		summarizeBy: none
+		sourceColumn: InicioMes
+
+		variation Variation
+			isDefault
+			relationship: 74d87dcb-ec9f-42a2-a63c-586c0d918a95
+			defaultHierarchy: LocalDateTable_c44bead8-db2a-48eb-bb0b-b1adf00d3ad0.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: bbd84f3e-8a17-442b-9201-a55e0fa716a4
+		summarizeBy: sum
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column TrimestreAbreviado
+		dataType: string
+		lineageTag: eb2fde56-440b-42f7-ad2f-662757d03381
+		summarizeBy: none
+		sourceColumn: TrimestreAbreviado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bimestre
+		dataType: string
+		lineageTag: 0434f723-d138-4991-8c86-1f3ed8ee89a2
+		summarizeBy: none
+		sourceColumn: Bimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semestre
+		dataType: string
+		lineageTag: b94625a1-5ab1-49f0-822e-201a1756b2a3
+		summarizeBy: none
+		sourceColumn: Semestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semana
+		dataType: int64
+		formatString: 0
+		lineageTag: 808eb3fe-ba62-4aac-9cc3-0bc448de40e1
+		summarizeBy: sum
+		sourceColumn: Semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiaSemana
+		dataType: int64
+		formatString: 0
+		lineageTag: 013194bc-2575-4a76-8198-b8f1d640ac76
+		summarizeBy: sum
+		sourceColumn: DiaSemana
+
+		annotation SummarizationSetBy = Automatic
+
+	column NomeDia
+		dataType: string
+		lineageTag: 6eaaf45d-ba91-4c8b-9791-24d74f220f30
+		summarizeBy: none
+		sourceColumn: NomeDia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Passado =
+			
+			IF(
+			    dCalendario[Data] <= MAX(fVendas[data]),
+			    TRUE(),
+			    FALSE()
+			)
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e3f3a988-fdd4-4963-afde-0e66ad7815a3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ano Atual' = ```
+			
+			 VAR vAnoAtual =YEAR(TODAY())
+			 RETURN
+			 IF(
+			    dCalendario[Ano] =vAnoAtual,
+			    "Ano Atual",
+			    FORMAT(dCalendario[Ano], "")
+			 )
+			```
+		lineageTag: a56f35d2-b5fa-4f39-94a4-edc4da2822cd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mês Atual' =
+			
+			VAR vMesAtual =MONTH(TODAY())
+			RETURN
+			IF(
+			    dCalendario[MesNum] = vMesAtual && dCalendario[Ano Atual] = "Ano Atual",
+			    "Mês Atual",
+			    dCalendario[NomeMes]
+			)
+		lineageTag: 7e088302-7e99-4d8e-b922-9ff6dc3888d5
+		summarizeBy: none
+		sortByColumn: MesNum
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario = m
+		mode: import
+		queryGroup: Dimensões
+		source = ```
+				let
+				
+				//Alterar somente a Tabela e a coluna de datas
+				/* A Tabela é onde possui uma coluna Data que deseja usar em seus cálculos ou visuais. 
+				Exemplo. Tabela fVendas que possui a coluna Data Pedido Ficaria List.Min (fVendas[Data Pedido]).
+				Se Possuir mais de uma coluna ficaria List.Min (fVendas[Data Pedido] & fVendas[Data Vencimento]).
+				*/
+				
+				    MenorData = List.Min (fVendas[data]),
+				    MaiorData = List.Max (fVendas[data]),
+					
+				//Não alterar daqui pra baixo	
+					
+				    DataInicio = Date.StartOfYear(MenorData),
+				    DataFim = Date.EndOfYear(MaiorData),
+				    Dias = Duration.Days(DataFim- DataInicio) +1,
+				    ListarDatas = List.Dates(DataInicio, Dias, #duration(1,0,0,0)),
+				    Tabela = #table(
+				        type table[
+				            Data = date,
+				            Ano = Int64.Type,
+				            NomeMes = text,
+				            MesAbre = text,
+				            MesAno = text,
+				            MesNum = number,
+				            AnoMesINT = number,
+				            InicioMes = date,
+				            Trimestre = Int64.Type,
+				            TrimestreAbreviado = text,
+				            Bimestre = text,
+				            Semestre = text,
+				            Semana = Int64.Type,
+				            DiaSemana = Int64.Type,
+				            NomeDia = text 
+				        ],
+				        List.Transform(
+				            ListarDatas,
+				            each {
+				                _,
+				                Date.Year(_),
+				                Text.Proper( Date.MonthName(_)),
+				                Text.Proper(Text.Start(Date.MonthName(_), 3)),
+				                Text.Proper(Text.Start(Date.MonthName(_), 3)) & "-" & Text.End(Text.From(Date.Year(_)), 2),
+				                Date.Month(_),
+				                Date.Year(_) * 100 + Date.Month(_),
+				                Date.StartOfMonth(_),
+				                Date.QuarterOfYear(_),
+				                Text.From(Date.QuarterOfYear(_)) & "º Trim ",
+				                Text.From( Number.RoundUp( Date.Month(_)/2,0)) & "º Bim",
+				                Text.From( Number.RoundUp( Date.Month(_)/6,0)) & "º Sem",
+				                Date.WeekOfMonth(_),
+				                Date.DayOfWeek(_),
+				                Date.DayOfWeekName(_)
+				
+				            }
+				
+				        )
+				    )
+				in
+				    Tabela
+				```
+
+	annotation PBI_ResultType = Table
+

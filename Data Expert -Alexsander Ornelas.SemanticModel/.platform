@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Data Expert -Alexsander Ornelas"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "00cd8016-b56c-a90c-438f-4327ccd5ba4c"
+  }
+}

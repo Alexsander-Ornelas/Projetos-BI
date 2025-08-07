@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Data Expert -Alexsander Ornelas"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7eadb177-a436-bc26-463b-4849a3301fc3"
+  }
+}

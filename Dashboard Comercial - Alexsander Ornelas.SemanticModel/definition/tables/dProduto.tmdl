@@ -1,0 +1,156 @@
+table dProduto
+	lineageTag: 8e3044d5-957d-4649-ae75-5416c85815d1
+
+	measure 'Classificação Produto Medida' =
+			
+			SWITCH(
+			    TRUE(),
+			    [Total Vendido] >= 1000000, "Ótimo",
+			    [Total Vendido] >= 500000, "Bom",
+			    "Ruim"
+			)
+		lineageTag: 0b754e1e-e366-4eb8-ae18-7a8a868da301
+
+	measure Emoji =
+			
+			SWITCH(
+			    TRUE(),
+			    [Total Vendido] >= 1000000, "🤑",
+			    [Total Vendido] >= 500000, "😀",
+			    "🙁"
+			)
+		lineageTag: 18f99fb3-9da3-470d-a09d-762cc024b1fa
+
+	measure GIF =
+			
+			SWITCH(
+			    TRUE(),
+			    [Total Vendido] >= 1000000, "https://media.giphy.com/media/c6XTJeqP0mMpjEmd94/giphy.gif",
+			    [Total Vendido] >= 500000, "https://media.giphy.com/media/xUPGcz2H1TXdCz4suY/giphy.gif",
+			    "https://media.giphy.com/media/fnVT0pRGmr1WnuETld/giphy.gif"
+			)
+		lineageTag: 0562c04f-9f6c-4871-a4c5-1df9da22478a
+		dataCategory: ImageUrl
+
+	measure 'Total Vendido Prod. Ótimo' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    FILTER(
+			        VALUES(dProduto[ID Produto]),
+			        [Classificação Produto Medida] = "Ótimo"
+			    )
+			)
+		lineageTag: a9ba2daf-f78a-48f9-887b-0d48786ca056
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido Prod. Bom' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    FILTER(
+			        VALUES(dProduto[ID Produto]),
+			        [Classificação Produto Medida] = "Bom"
+			    )
+			)
+		lineageTag: 51ca5f73-b138-45c8-bdb1-2707f35af85a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Vendido Prod. Ruim' =
+			
+			CALCULATE(
+			    [Total Vendido],
+			    FILTER(
+			        VALUES(dProduto[ID Produto]),
+			        [Classificação Produto Medida] = "Ruim"
+			    )
+			)
+		lineageTag: 5f6e7598-f30a-4bd0-b8f6-25c0554dd011
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'ID Produto'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 12016702-4a0c-41d5-b958-bd26aba10aab
+		summarizeBy: none
+		sourceColumn: ID Produto
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Subcategoria'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 733e564e-0a28-4c4d-b4d9-96c2df7b74d0
+		summarizeBy: sum
+		sourceColumn: ID Subcategoria
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produto
+		dataType: string
+		lineageTag: 5690d04e-bcac-42e1-96ac-962889bbaff1
+		summarizeBy: none
+		sourceColumn: Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Marca
+		dataType: string
+		lineageTag: c05f8741-b9f7-4a8b-88e6-9433e47c6aaa
+		summarizeBy: none
+		sourceColumn: Marca
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategoria
+		dataType: string
+		lineageTag: 30ca8d9e-7a4b-4a89-8cc6-231f8f8093db
+		summarizeBy: none
+		sourceColumn: Subcategoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoria
+		dataType: string
+		lineageTag: 10b65e5c-7e15-49fb-a0e4-ae1530deca76
+		summarizeBy: none
+		sourceColumn: Categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Classificação Produto Coluna' =
+			
+			SWITCH(
+			    TRUE(),
+			    [Total Vendido] >= 1000000, "Ótimo",
+			    [Total Vendido] >= 500000, "Bom",
+			    "Ruim"
+			)
+		lineageTag: bdb8c4a4-8285-47c1-88ca-b013cfc2d873
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dProduto-ba354558-4180-46ea-8f28-173bb5fa730e = m
+		mode: import
+		queryGroup: Dimensões
+		source =
+				let
+				    Fonte = Table.Combine({dProduto_Vendas, dProduto_Estoque}),
+				    #"Duplicatas Removidas" = Table.Distinct(Fonte, {"ID Produto"}),
+				    #"Consultas Mescladas" = Table.NestedJoin(#"Duplicatas Removidas", {"ID Subcategoria"}, dSubcategoria, {"ID Subcategoria"}, "dSubcategoria", JoinKind.LeftOuter),
+				    #"dSubcategoria Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas", "dSubcategoria", {"Categoria"}, {"Categoria"})
+				in
+				    #"dSubcategoria Expandido"
+
+	annotation PBI_ResultType = Table
+

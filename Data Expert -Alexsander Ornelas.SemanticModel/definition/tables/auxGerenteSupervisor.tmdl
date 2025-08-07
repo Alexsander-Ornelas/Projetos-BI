@@ -1,0 +1,48 @@
+table auxGerenteSupervisor
+	lineageTag: 073055aa-92d8-4bdb-b3a8-4599f46c8a21
+
+	column auxGerenteSupervisor
+		lineageTag: 07f27120-127d-4d64-819a-96c525964b4f
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'auxGerenteSupervisor Pedido'
+
+		relatedColumnDetails
+			groupByColumn: 'auxGerenteSupervisor Campos'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'auxGerenteSupervisor Campos'
+		isHidden
+		lineageTag: 4ee180d1-ddc1-4664-beee-261398823c50
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'auxGerenteSupervisor Pedido'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'auxGerenteSupervisor Pedido'
+		isHidden
+		formatString: 0
+		lineageTag: 8b83661c-3125-49cd-b2b2-cd3d47f7350f
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition auxGerenteSupervisor = calculated
+		mode: import
+		source =
+				{
+				    ("Gerente", NAMEOF('dVendedor'[gerente_descricao]), 0),
+				    ("Supervisor", NAMEOF('dVendedor'[supervisor_descricao]), 1)
+				}
+
+	annotation PBI_Id = fa6592899e2542f0a1bf21d288281522
+
